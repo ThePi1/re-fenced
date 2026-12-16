@@ -8,7 +8,7 @@
 		<Nullable>enable</Nullable>
 		<OutputType>Library</OutputType>
 
-		<!-- Keep these in step with ModMetadata.cs: they set the output path, the zip name and the assembly version -->
+		<!-- Keep these in step with ModMetadata.cs and ReFenced.Client: build.ps1 refuses to pack if the versions differ -->
 		<ModAuthor>ThePi1</ModAuthor>
 		<Version>0.1.0</Version>
 
@@ -31,25 +31,6 @@
 		<StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
 	</PropertyGroup>
 
-	<!-- Release builds also produce ReleaseZip\<Author>-ReFenced-<Version>.zip, laid out to extract over the SPT folder -->
-	<Target Name="ZipRelease" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
-		<PropertyGroup>
-			<ReleaseDirectory>$(MSBuildProjectDirectory)\ReleaseZip\</ReleaseDirectory>
-			<ZipOutput>$(ReleaseDirectory)$(ModAuthor)-$(AssemblyName)-$(Version).zip</ZipOutput>
-			<ZipTempDir>$(IntermediateOutputPath)ReleaseZip\</ZipTempDir>
-		</PropertyGroup>
-
-		<MakeDir Directories="$(ReleaseDirectory)" />
-		<RemoveDir Directories="$(ZipTempDir)" />
-		<MakeDir Directories="$(ZipTempDir)SPT_Runtime\user\mods\$(ModAuthor)-$(AssemblyName)" />
-
-		<ItemGroup>
-			<ReleaseFiles Include="$(TargetDir)**\*" />
-		</ItemGroup>
-		<Copy SourceFiles="@(ReleaseFiles)" DestinationFiles="@(ReleaseFiles->'$(ZipTempDir)SPT_Runtime\user\mods\$(ModAuthor)-$(AssemblyName)\%(RecursiveDir)%(Filename)%(Extension)')" />
-
-		<ZipDirectory SourceDirectory="$(ZipTempDir)" DestinationFile="$(ZipOutput)" Overwrite="true" />
-		<Message Importance="High" Text="Created release zip: $(ZipOutput)" />
-	</Target>
+	<!-- Release zips are packed by build.ps1 in the repo root, with the client part -->
 
 </Project>
