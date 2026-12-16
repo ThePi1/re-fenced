@@ -6,6 +6,9 @@ using SPTarkov.Server.Core.Controllers;
 using SPTarkov.Server.Core.Helpers.Commerce;
 using SPTarkov.Server.Core.Helpers.Traders;
 using SPTarkov.Server.Core.Models.Common;
+using SPTarkov.Server.Core.Models.Eft.Trade;
+using SPTarkov.Server.Core.Models.Enums;
+using ReFenced.Stock;
 
 namespace ReFenced.Patches;
 
@@ -13,7 +16,7 @@ namespace ReFenced.Patches;
 // Each one wraps a method that receives the session ID and leads to a FenceService call that doesn't.
 // Harmony only finds patch methods declared on the patch class itself, so each class repeats the same pair.
 
-/// <summary>Buying from Fence: reads the stock, then removes the bought offer.</summary>
+/// <summary>Buying from Fence: reads the stock, then removes the bought offer. A FIR offer arrives FIR (Q22).</summary>
 [Injectable]
 public class TradeHelperBuyItemPatch : AbstractPatch
 {
@@ -23,9 +26,14 @@ public class TradeHelperBuyItemPatch : AbstractPatch
     }
 
     [PatchPrefix]
-    public static void Prefix(MongoId sessionId, out MongoId? __state)
+    public static void Prefix(MongoId sessionId, ProcessBuyTradeRequestData buyRequestData, ref bool foundInRaid, out MongoId? __state)
     {
         __state = FencePlayerContext.Enter(sessionId);
+
+        if (buyRequestData.TransactionId == Traders.FENCE && FenceStockService.Instance.GetMeta(sessionId, buyRequestData.ItemId)?.Fir == true)
+        {
+            foundInRaid = true;
+        }
     }
 
     [PatchFinalizer]

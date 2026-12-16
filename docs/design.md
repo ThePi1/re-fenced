@@ -217,7 +217,7 @@ RollOffer(rep):
 | Barter items, provisions, meds, keys †, info items and maps † | 5% | 20% | 35% |
 | Equipment: weapons, armour, rigs, backpacks, mods, other gear †, containers †, ammo †, melee and throwables † | 0% | 3% | 10% |
 
-FIR offers cost 20% more.
+FIR offers cost 20% more. Loose rounds are never FIR: the game never marks bought rounds as found in raid (B1). Ammo packs can be.
 
 ### Price and deals (A8: Q49, Q23)
 
@@ -244,7 +244,7 @@ every RefreshInterval(rep):
 ### Items you sell to Fence (Q57, Q61)
 
 - **Which sales count:** only sales on the trade screen add to the stock. The Scav "Sell all" button after a raid only pays money, as in vanilla.
-- **Price:** the vanilla buyback price, handbook × 1.3 lowered for wear. Sold-back items are never deals.
+- **Price:** handbook × 1.3 for every part, lowered for wear, as for rolled presets (B2). Attachments count, and so do the rounds in an ammo box. Sold-back items are never deals.
 - **FIR status:** removed.
 - **Stock rules:**
   - They don't count toward stock size or the duplicate rule.
@@ -262,8 +262,8 @@ Target pace: 0.01–0.03 for a mediocre Scav raid, about 0.05 for a good one, an
 | Surviving | +0.01 |
 | Helping Scavs or bosses, killing PMCs who attacked Scavs | vanilla, +0.01 to +0.05 each |
 | Scav tasks | vanilla, +0.01 to +0.05 each |
-| Killing any other PMC | +0.01 each (new) |
-| Car extract | +0.05 the first time on each map, then 0.05 ÷ uses on that map, minimum 0.01 |
+| Killing any other PMC | +0.01 each (new). In practice every PMC counts, including those who attacked Scavs (B3) |
+| Car extract | +0.05 the first time at each car extract, then 0.05 ÷ uses of that extract, minimum 0.01 (B4) |
 | Co-op extract | +0.06, with the same shrinking rule |
 | "Sell all" after a Scav raid | by what Fence pays: up to 100k 0, 100–200k +0.01, 200–400k +0.02, 400–800k +0.04, over 800k +0.05 |
 | **Cap** | +0.15 per raid †: covers every gain above, including the car extract and "Sell all" |
@@ -308,7 +308,7 @@ Levels 7–15 are copied from level 6, then these values scale linearly from 6 t
 
 | Level | Milestone |
 |---|---|
-| −7 to −6 | AI Scavs are hostile, and the BTR refuses service |
+| −7 to −6 | AI Scavs are hostile, and the BTR refuses service. The messages are tied to −5: reaching it ends this, dropping below it starts it |
 | 0 | A player Scav matches an AI Scav |
 | 4 | Scav Labs without a keycard |
 | 6 | Friendly bosses and Scav backup; the Q39 rules begin |
@@ -366,7 +366,8 @@ Painkillers follow the healing-item row.
 ### Reroll (B5: Q27)
 
 - **Where:** a "Reroll Scav" button on the Scav screen, added by the client part. It gives you a new Scav straight away.
-- **Price:** the first reroll before a raid costs 50,000 RUB at rep 0 †, 25,000 at 6 and 10,000 at 15. Each further reroll before the same raid costs double.
+- **Confirming:** the first click shows the price; a second click within 4 seconds pays (B5).
+- **Price:** the first reroll before a raid costs 50,000 RUB at rep 0 †, 25,000 at 6 and 10,000 at 15. Each further reroll before the same raid costs double. The count resets after your next Scav raid; a PMC raid doesn't use the Scav, so it doesn't reset it (B5).
 - **Cooldown:** there's a fixed 10-minute wait between rerolls.
 - **Scav cooldown:** a reroll doesn't start a new one and doesn't skip one that's running.
 
@@ -417,3 +418,14 @@ Painkillers follow the healing-item row.
 | 7 | A rolled tier has nothing left in its category. | Use the nearest tier that has something. |
 | 8 | Ammo stack sizes for the middle tiers (Q8). | Spaced evenly: 95–240, 70–180 and 45–120. |
 | 9 | Q4's ranking groups don't match Q59's categories. | Rank within Q4's groups plus "other gear" and "info, maps, special equipment, melee, throwables". A category takes each item's tier from its own group. |
+
+## Decided while building
+
+| # | Question | Decision |
+|---|---|---|
+| B1 | Can loose rounds be FIR offers? | No. The game never marks bought rounds as found in raid, whatever the trader sends. Ammo packs can be. |
+| B2 | What a sold-back item costs. | Every part is priced, as for rolled presets, so a gun sold with attachments costs what its parts are worth. Q57's "handbook × 1.3 lowered for wear" applies per part. |
+| B3 | Which PMC kills earn +0.01. | Every PMC killed as a Scav. The raid results don't say which PMCs attacked Scavs, so those earn the vanilla reward and the +0.01. |
+| B4 | What "uses" means for the shrinking extract gain. | Uses of that extract, as vanilla counts them, not of the map. |
+| B5 | Reroll details the spec left open. | A second click confirms the price. The doubling resets after the next Scav raid. |
+| B6 | In-raid messages vs the final figure. | The messages show the raw in-raid changes. The gain multiplier and the cap apply at raid end; the Statistics page shows the result and the standing after the raid. |

@@ -1,3 +1,6 @@
+using ReFenced.Rep;
+using ReFenced.Scav;
+using ReFenced.Stock;
 using SPTarkov.Common.Models.Logging;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Reflection.Patching;
@@ -7,15 +10,23 @@ namespace ReFenced;
 
 /// <summary>Enables this mod's Harmony patches. Runs at Preload, before the server generates Fence's stock.</summary>
 [Injectable(TypePriority = OnLoadOrder.Preload)]
-public class ReFencedLoader(PlayerFenceRegistry registry, IEnumerable<IRuntimePatch> patches, ISptLogger<ReFencedLoader> logger)
+public class ReFencedLoader(
+    FenceStockService stockService,
+    RepService repService,
+    ScavGearService scavGearService,
+    IEnumerable<IRuntimePatch> patches,
+    ISptLogger<ReFencedLoader> logger
+)
     : IOnLoad
 {
     public Task OnLoadAsync(CancellationToken cancellationToken)
     {
-        PlayerFenceRegistry.Instance = registry;
+        FenceStockService.Instance = stockService;
+        RepService.Instance = repService;
+        ScavGearService.Instance = scavGearService;
         var count = EnablePatches(patches);
 
-        logger.Success($"[Re-Fenced] Loaded: each player gets their own Fence stock ({count} patches)");
+        logger.Success($"[Re-Fenced] Loaded: Fence rework active ({count} patches)");
         return Task.CompletedTask;
     }
 
