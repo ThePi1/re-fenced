@@ -2,7 +2,7 @@
 
 This is the spec for Re-Fenced. The rules were settled in a Q&A (Q1-Q64) and confirmed on 2026-12-16. Everything here is built as of 0.1.0.
 
-Each heading lists the original spec items (A, B, C) and the questions (Qn) behind it. A few gaps were filled in after the Q&A, and some details were decided while building. Both are listed at the end.
+Each heading lists the original spec items (A, B, C, explained in the appendix) and the questions (Qn) behind it. A few gaps were filled in after the Q&A, and some details were decided while building. Both are listed at the end.
 
 ## Conventions (Q36, Q42, Q44, Q45)
 
@@ -389,3 +389,28 @@ Better gear, Labs from rep 4, more exits and cheaper car extracts, rerolls, and 
 | D5 | Reroll details the spec left open. | A second click confirms the price. The doubling resets after the next Scav raid. |
 | D6 | In-raid messages vs the final figure. | The messages show the raw in-raid changes. The gain multiplier and the cap apply at raid end, and the Statistics page shows the result and the standing after the raid. |
 | D7 | What happens to restocks while you're away? | Up to 10 missed restocks run the next time you open Fence. |
+
+## Appendix: spec items
+
+The original spec listed these items. Each heading above names the ones it covers. D1-D7 are explained in "Decided while building" above.
+
+| Item | What it asked for |
+|---|---|
+| A1 | Give each player their own Fence stock. |
+| A2 | Make the quality and size of Fence's stock scale with rep. |
+| A3 | Cut down the junk in Fence's stock. |
+| A4 | Make items less worn, and less worn still at higher rep. |
+| A5 | Offer a broader range of items, with rarity on an ARPG-style curve. |
+| A6 | Sell some found-in-raid items, more often at higher rep and more often for barter items than for gear. |
+| A7 | Sell some items with "enchants", more and better ones on rarer items. |
+| A8 | Let prices move away from an item's usual value, with deals that come more often at higher rep. |
+| A9 | Rework how Fence sells ammo. |
+| B1 | Make player Scav gear scale smoothly with rep instead of in fixed steps. |
+| B2 | Give Scav runs a reason to compete with high-investment PMC runs. |
+| B3 | Rebalance how rep is gained, and add new ways to gain it. |
+| B4 | Let player Scavs go into Labs without a keycard at high rep. |
+| B5 | Let you reset your player Scav from the main menu without dying in a raid first. |
+| B6 | Check whether the Scav cooldown is the right length. |
+| B7 | Add Scav progression beyond rep 0 to 6. |
+| B8 | Let you customize or bias your Scav's gear. |
+| C1 | Rank items into tiers, possibly in a different way for each kind of gear. |
