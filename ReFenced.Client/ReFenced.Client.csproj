@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!--
+		The client part of Re-Fenced: a BepInEx plugin for the game.
+		It builds against an SPT install's own DLLs, so point SptDir at the SPT folder (the one with EscapeFromTarkov.exe):
+		  dotnet build -c Release -p:SptDir="D:\SPT"
+		Build with the game closed: a running game locks the DLL.
+	-->
+	<PropertyGroup>
+		<TargetFramework>netstandard2.1</TargetFramework>
+		<LangVersion>latest</LangVersion>
+		<RootNamespace>ReFenced.Client</RootNamespace>
+		<AssemblyName>ReFenced.Client</AssemblyName>
+		<Version>0.1.0</Version>
+		<Nullable>disable</Nullable>
+		<ImplicitUsings>disable</ImplicitUsings>
+		<GenerateDocumentationFile>false</GenerateDocumentationFile>
+		<CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+		<SptDir Condition="'$(SptDir)' == ''">$(SPT_DIR)</SptDir>
+		<Managed>$(SptDir)\EscapeFromTarkov_Data\Managed</Managed>
+	</PropertyGroup>
+
+	<Target Name="CheckSptDir" BeforeTargets="ResolveAssemblyReferences">
+		<Error Condition="'$(SptDir)' == '' Or !Exists('$(Managed)\Assembly-CSharp.dll')" Text="Set SptDir to your SPT folder (the one with EscapeFromTarkov.exe), for example -p:SptDir=&quot;D:\SPT&quot;, or set the SPT_DIR environment variable." />
+	</Target>
+
+	<ItemGroup>
+		<Reference Include="Assembly-CSharp" HintPath="$(Managed)\Assembly-CSharp.dll" Private="false" />
+		<Reference Include="Comfort" HintPath="$(Managed)\Comfort.dll" Private="false" />
+		<Reference Include="Comfort.Unity" HintPath="$(Managed)\Comfort.Unity.dll" Private="false" />
+		<Reference Include="Newtonsoft.Json" HintPath="$(Managed)\Newtonsoft.Json.dll" Private="false" />
+		<Reference Include="UnityEngine" HintPath="$(Managed)\UnityEngine.dll" Private="false" />
+		<Reference Include="UnityEngine.CoreModule" HintPath="$(Managed)\UnityEngine.CoreModule.dll" Private="false" />
+		<Reference Include="UnityEngine.UI" HintPath="$(Managed)\UnityEngine.UI.dll" Private="false" />
+		<Reference Include="UnityEngine.UIModule" HintPath="$(Managed)\UnityEngine.UIModule.dll" Private="false" />
+		<Reference Include="Sirenix.Serialization" HintPath="$(Managed)\Sirenix.Serialization.dll" Private="false" />
+		<Reference Include="Unity.TextMeshPro" HintPath="$(Managed)\Unity.TextMeshPro.dll" Private="false" />
+		<Reference Include="BepInEx" HintPath="$(SptDir)\BepInEx\core\BepInEx.dll" Private="false" />
+		<Reference Include="0Harmony" HintPath="$(SptDir)\BepInEx\core\0Harmony.dll" Private="false" />
+		<Reference Include="spt-common" HintPath="$(SptDir)\BepInEx\plugins\spt\spt-common.dll" Private="false" />
+		<Reference Include="spt-reflection" HintPath="$(SptDir)\BepInEx\plugins\spt\spt-reflection.dll" Private="false" />
+	</ItemGroup>
+
+</Project>

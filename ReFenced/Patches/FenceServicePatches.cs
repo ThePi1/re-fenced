@@ -1,5 +1,6 @@
 using System.Reflection;
 using HarmonyLib;
+using ReFenced.Stock;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Reflection.Patching;
 using SPTarkov.Server.Core.Models.Common;
@@ -9,9 +10,9 @@ using SPTarkov.Server.Core.Services.Commerce;
 
 namespace ReFenced.Patches;
 
-// Every FenceService method that reads or changes the stock gets a prefix that, when it's called on the
-// server's shared instance during a player's request, runs the same method on that player's own instance
-// and skips the original. Calls on a player's instance (and calls with no player) run unchanged.
+// Every FenceService method that reads or changes the stock gets a prefix that, during a player's request,
+// answers from that player's own stock (FenceStockService) and skips the original. With no player known
+// (server start, the vanilla restock timer) the vanilla code runs on vanilla's shared stock, which nothing shows.
 
 [Injectable]
 public class GetFenceAssortsPatch : AbstractPatch
@@ -22,15 +23,15 @@ public class GetFenceAssortsPatch : AbstractPatch
     }
 
     [PatchPrefix]
-    public static bool Prefix(FenceService __instance, PmcData pmcProfile, ref TraderAssort __result)
+    public static bool Prefix(PmcData pmcProfile, ref TraderAssort __result)
     {
-        var registry = PlayerFenceRegistry.Instance;
-        if (!registry.ShouldForward(__instance, pmcProfile?.SessionId, out var sessionId))
+        var sessionId = FencePlayerContext.Current ?? pmcProfile?.SessionId;
+        if (sessionId is null)
         {
             return true;
         }
 
-        __result = registry.Run(sessionId, fence => fence.GetFenceAssorts(pmcProfile!));
+        __result = FenceStockService.Instance.GetAssort(sessionId.Value, pmcProfile);
         return false;
     }
 }
@@ -44,59 +45,14 @@ public class GetRawFenceAssortsPatch : AbstractPatch
     }
 
     [PatchPrefix]
-    public static bool Prefix(FenceService __instance, ref TraderAssort __result)
+    public static bool Prefix(ref TraderAssort __result)
     {
-        var registry = PlayerFenceRegistry.Instance;
-        if (!registry.ShouldForward(__instance, null, out var sessionId))
+        if (FencePlayerContext.Current is not { } sessionId)
         {
             return true;
         }
 
-        __result = registry.Run(sessionId, fence => fence.GetRawFenceAssorts());
-        return false;
-    }
-}
-
-[Injectable]
-public class GetMainFenceAssortPatch : AbstractPatch
-{
-    protected override MethodBase? GetTargetMethod()
-    {
-        return AccessTools.Method(typeof(FenceService), nameof(FenceService.GetMainFenceAssort));
-    }
-
-    [PatchPrefix]
-    public static bool Prefix(FenceService __instance, ref TraderAssort? __result)
-    {
-        var registry = PlayerFenceRegistry.Instance;
-        if (!registry.ShouldForward(__instance, null, out var sessionId))
-        {
-            return true;
-        }
-
-        __result = registry.Run(sessionId, fence => fence.GetMainFenceAssort());
-        return false;
-    }
-}
-
-[Injectable]
-public class GetDiscountFenceAssortPatch : AbstractPatch
-{
-    protected override MethodBase? GetTargetMethod()
-    {
-        return AccessTools.Method(typeof(FenceService), nameof(FenceService.GetDiscountFenceAssort));
-    }
-
-    [PatchPrefix]
-    public static bool Prefix(FenceService __instance, ref TraderAssort? __result)
-    {
-        var registry = PlayerFenceRegistry.Instance;
-        if (!registry.ShouldForward(__instance, null, out var sessionId))
-        {
-            return true;
-        }
-
-        __result = registry.Run(sessionId, fence => fence.GetDiscountFenceAssort());
+        __result = FenceStockService.Instance.GetAssort(sessionId);
         return false;
     }
 }
@@ -110,20 +66,19 @@ public class GetOfferCountPatch : AbstractPatch
     }
 
     [PatchPrefix]
-    public static bool Prefix(FenceService __instance, ref int __result)
+    public static bool Prefix(ref int __result)
     {
-        var registry = PlayerFenceRegistry.Instance;
-        if (!registry.ShouldForward(__instance, null, out var sessionId))
+        if (FencePlayerContext.Current is not { } sessionId)
         {
             return true;
         }
 
-        __result = registry.Run(sessionId, fence => fence.GetOfferCount());
+        __result = FenceStockService.Instance.GetOfferCount(sessionId);
         return false;
     }
 }
 
-/// <summary>A player bought from Fence: remove the offer from their stock only.</summary>
+/// <summary>A player bought from Fence: change their stock only.</summary>
 [Injectable]
 public class AmendOrRemoveFenceOfferPatch : AbstractPatch
 {
@@ -133,23 +88,19 @@ public class AmendOrRemoveFenceOfferPatch : AbstractPatch
     }
 
     [PatchPrefix]
-    public static bool Prefix(FenceService __instance, MongoId assortId, int buyCount)
+    public static bool Prefix(MongoId assortId, int buyCount)
     {
-        var registry = PlayerFenceRegistry.Instance;
-        if (!registry.ShouldForward(__instance, null, out var sessionId))
+        if (FencePlayerContext.Current is not { } sessionId)
         {
             return true;
         }
 
-        registry.Run(sessionId, fence => fence.AmendOrRemoveFenceOffer(assortId, buyCount));
+        FenceStockService.Instance.AmendOrRemove(sessionId, assortId, buyCount);
         return false;
     }
 }
 
-/// <summary>
-///     A player sold to Fence: vanilla puts the item in Fence's stock for everyone; this puts it in the seller's stock.
-///     Change this patch if the rework should share sold items between players.
-/// </summary>
+/// <summary>A player sold to Fence on the trade screen: the item goes on top of their own stock (Q57).</summary>
 [Injectable]
 public class AddItemsToFenceAssortPatch : AbstractPatch
 {
@@ -159,34 +110,14 @@ public class AddItemsToFenceAssortPatch : AbstractPatch
     }
 
     [PatchPrefix]
-    public static bool Prefix(FenceService __instance, IEnumerable<Item> items, Item mainItem)
+    public static bool Prefix(IEnumerable<Item> items, Item mainItem)
     {
-        var registry = PlayerFenceRegistry.Instance;
-        if (!registry.ShouldForward(__instance, null, out var sessionId))
+        if (FencePlayerContext.Current is not { } sessionId)
         {
             return true;
         }
 
-        registry.Run(sessionId, fence => fence.AddItemsToFenceAssort(items, mainItem));
+        FenceStockService.Instance.AddSoldItem(sessionId, items, mainItem);
         return false;
-    }
-}
-
-/// <summary>
-///     The shared Fence regenerated (server start, or the vanilla restock timer in TraderController.Update):
-///     mark every player's stock as stale so it's regenerated on their next Fence request.
-/// </summary>
-[Injectable]
-public class GenerateFenceAssortsPatch : AbstractPatch
-{
-    protected override MethodBase? GetTargetMethod()
-    {
-        return AccessTools.Method(typeof(FenceService), nameof(FenceService.GenerateFenceAssorts));
-    }
-
-    [PatchPostfix]
-    public static void Postfix(FenceService __instance)
-    {
-        PlayerFenceRegistry.Instance.OnSharedRestock(__instance);
     }
 }
