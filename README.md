@@ -1,110 +1,82 @@
 # Re-Fenced
 
-A Fence rework for SPT 4.1. Fence becomes a junk dealer worth checking: every player has their own stock, what he sells and how good your player Scav is both scale with your Fence rep, and rep is earned mostly by playing Scav raids.
+A Fence rework for SPT 4.1.6.
 
-The full spec, with the reasoning behind each number, is in [docs/design.md](docs/design.md).
+Every player gets their own Fence stock, and what he sells gets better as your Fence rep goes up. Rep also decides how good your player Scav is. You earn it mostly by playing Scav raids.
 
-## What it changes
+All the details and numbers are in [docs/design.md](docs/design.md).
 
-**Fence's stock**
-- **Your own stock.** Each player has a separate stock, saved between server restarts. In Fika, players no longer see each other's purchases or sales.
-- **Size and restocks by rep:**
+## Features
 
-  | Rep | −7 | 0 | 6 | 15 |
-  |---|---|---|---|---|
-  | Offers | 25 | 50 | 100 | 150 |
-  | Restock every | 15 min | 10 min | 5 min | 3 min |
+### Fence's stock
 
-  Each restock replaces 20% of the offers and refills anything bought out. If you've been away, up to 10 missed restocks are caught up when you next open Fence.
-- **Tiers.** Items are ranked Common, Uncommon, Rare, Epic or Legendary by value (ammo by penetration). Higher rep shifts the odds toward the rarer tiers.
-- **Condition.** Weapons and armour come worn, with parts and plates missing; better rep means better condition. Legendary items are always complete and in full condition.
-- **Extras.** Some offers are found in raid (priced 20% higher), some are deals at 10–35% off (rarely 50–60%), and some weapons and armour carry a free repair-style enhancement.
-- **Items you sell to Fence** join your own stock, without found-in-raid status.
+- Each player has their own stock, and it's kept when the server restarts. In Fika you won't see other players' purchases or sales.
+- Higher rep means a bigger stock that restocks faster: 50 offers every 10 minutes at rep 0, up to 150 offers every 3 minutes at rep 15.
+- Items come in five tiers, Common to Legendary. Higher rep makes the better tiers more likely.
+- Guns and armour come worn and missing parts, less so at higher rep.
+- Some offers are found in raid, some are on sale, and some guns and armour come with a repair buff.
+- Items you sell to Fence show up in your stock.
 
-**Rep**
-- **Earning it:** surviving a Scav raid +0.01, each PMC killed as a Scav +0.01, the vanilla gains for helping Scavs and bosses, car and co-op extracts (less each time you reuse an extract), and "Sell all" after a Scav raid (+0.01 to +0.05 depending on what Fence pays).
-- **Limits:** gains are capped at +0.15 per raid. Above rep 6 they shrink: ×0.5 at 10 and ×0.25 at 15. Penalties are never capped.
-- **Levels 7–15.** Fence's levels now go up to 15. Exits offered, buy-back prices, Scav Case time, extract prices, BTR space and the Scav cooldown keep improving past 6.
-- **Kill penalties from level 6 up.** An unprovoked Scav kill costs the normal penalty plus everything above your current whole level; killing a friendly boss drops you just below it. Vanilla does this only at the top level.
+### Rep
 
-**Player Scav**
-- **Gear scales with rep.** Below 0 your Scav is worse than an AI Scav and at 0 it matches one. Above 0 it gets more armour, helmets, backpacks, attachments, meds, grenades and loot, with better items, and draws more and more from PMC gear (25% at rep 6, 50% at 15).
-- **Bonus items** above rep 0: a rising chance of a Labs access card, a red flare and the rusted bloody key.
-- **Labs** opens to Scavs from rep 4, with no keycard.
-- **Reroll.** A "Reroll Scav" button on the PMC / Scav choice screen gives you a new Scav. It costs 50,000 RUB at rep 0, 25,000 at 6 and 10,000 at 15, doubling for each further reroll before your next Scav raid. The first click shows the price and a second click confirms. There's a 10-minute wait between rerolls, and the Scav cooldown is unaffected.
+- You earn rep by surviving Scav raids, killing PMCs as a Scav, helping Scavs and bosses, car and co-op extracts, and "Sell all" after a Scav raid.
+- You can gain at most +0.15 per raid, and gains get smaller above rep 6.
+- Fence's levels go up to 15. Exits, extract prices, the Scav cooldown, Scav Case time and what Fence pays you keep improving past level 6.
+- From level 6 up, killing a Scav or a friendly boss without being attacked first costs the normal penalty plus everything above your current whole level. In vanilla this only happens at the top level.
 
-**Seeing your rep**
-- **In raid:** a short message each time your rep changes, with the running total for the raid.
-- **After the raid:** the Fence section of the Statistics page shows what Re-Fenced actually applied.
-- **"Sell all":** a message shows the rep the sale earned.
-- **Milestones:** Fence messages you the first time you reach a level that unlocks something, and the first time you drop below one.
+### Player Scav
+
+- Below rep 0 your Scav is worse than an AI Scav, and at 0 it's about the same. Above 0 it gets better gear, more meds, grenades and loot, and some PMC gear.
+- At higher rep your Scav can spawn with a Labs keycard, a red flare or the rusted bloody key.
+- From rep 4 your Scav can go into Labs.
+- The "Reroll Scav" button, on the screen where you pick PMC or Scav, gets you a new Scav for roubles. Click it twice to confirm. It costs 50,000 at rep 0, 25,000 at rep 6 and 10,000 at rep 15. The price doubles each time you reroll before your next Scav raid, and you can only reroll once every 10 minutes. Rerolling doesn't change the Scav cooldown.
+
+### Seeing your rep
+
+- In raid, a message pops up whenever your rep changes.
+- After the raid, the Statistics page shows the rep you really got, after the cap.
+- "Sell all" tells you how much rep the sale gave you.
+- Fence messages you the first time you reach each level, and the first time you drop below one.
 
 ## Milestones
 
-| Level | What changes |
+| Level | What happens |
 |---|---|
-| −7 to −6 | AI Scavs shoot you on sight and the BTR refuses service (vanilla). Reaching −5 ends this. |
-| 0 | Your player Scav matches an AI Scav. Below 0 it's worse. |
-| 4 | Scav runs into the Labs, no keycard needed. |
-| 6 | Friendly bosses and Scav backup (vanilla). Kill penalties now drop you to your level's floor. |
-
-Above 6 everything keeps improving, but nothing new switches on.
+| -7 and -6 | AI Scavs shoot you on sight and the BTR driver won't serve you (as in vanilla) |
+| 0 | Your Scav is as good as an AI Scav |
+| 4 | Your Scav can go into Labs |
+| 6 | Bosses won't shoot you and Scavs back you up (as in vanilla). The harsher kill penalties start. |
 
 ## Install
 
-Extract the release zip into your SPT folder (the one with `EscapeFromTarkov.exe` and `SPT_Runtime`). It has two parts:
+Unzip the release into your SPT folder (the one with `EscapeFromTarkov.exe`). It adds two folders:
 
-| Part | Goes to | Who needs it |
-|---|---|---|
-| Server | `SPT_Runtime\user\mods\ThePi1-ReFenced\` | the server |
-| Client | `BepInEx\plugins\ReFenced\` | every player, including Fika clients and the headless |
+- `SPT_Runtime\user\mods\ThePi1-ReFenced\` for the server
+- `BepInEx\plugins\ReFenced\` for the game
 
-The server part works on its own, but without the client part there's no reroll button, no rep messages, no corrected Statistics page, and kill penalties above level 6 stay vanilla.
+Every player needs the `BepInEx` part, including Fika clients and the headless. Without it there's no reroll button, no rep messages and no Statistics fix, and the level 6+ kill penalties work like vanilla.
 
-**Existing profiles:** the first time Re-Fenced sees a profile, every milestone at or below its current rep counts as already reached, so you aren't sent old news.
+## Config
 
-## Settings
+The server creates `SPT_Runtime\user\mods\ThePi1-ReFenced\config\config.json` the first time it starts. Edit it while the server is off. Set `"Debug": true` to log more.
 
-The server writes `SPT_Runtime\user\mods\ThePi1-ReFenced\config\config.json` with every default on first start. Edit it with the server stopped. Properties you remove go back to their defaults.
+Each player's stock, milestones and rerolls are saved in the `data` folder next to it, one file per profile. Delete a player's file to give them a fresh stock.
 
-- Each curve is a list of rep → value points, linear in between and flat past the ends.
-- `Debug: true` logs sample stocks and Scav templates at several rep values on startup, plus each player's rep changes.
+## Building
 
-Each player's stock, milestone flags and reroll state are saved in `SPT_Runtime\user\mods\ThePi1-ReFenced\data\<profile id>.json`. Deleting a player's file resets them: a fresh stock, and milestones marked again from their current rep.
-
-## Build
-
-Requires the .NET 10 SDK. The client part builds against your SPT install's own game files, so point the script at your SPT folder (the one with `EscapeFromTarkov.exe`). Build with the game closed:
+You need the .NET 10 SDK and an SPT 4.1.6 install to build against. Close the game, then run:
 
 ```powershell
 ./build.ps1 -SptDir "D:\SPT"
 ```
 
-This builds both parts in Release and packs `ReleaseZip/ThePi1-ReFenced-<version>-SPT-<SPT version>.zip`. The zip mirrors an SPT folder, so it merges straight into one:
+The zip goes in `ReleaseZip`. You can set `SPT_DIR` instead of passing `-SptDir`, or add `-ServerOnly` to skip the game part.
 
-```
-BepInEx/plugins/ReFenced/ReFenced.Client.dll
-SPT_Runtime/user/mods/ThePi1-ReFenced/ReFenced.dll
-```
+The version number is in `ReFenced.csproj`, `ModMetadata.cs`, `ReFenced.Client.csproj` and `Plugin.cs`. The build stops if they don't match.
 
-- **`SPT_DIR`:** set this environment variable instead of passing `-SptDir` each time.
-- **`-ServerOnly`:** skips the client part and packs a `-server-only` zip.
-- **Versions:** the script refuses to pack if the version in `ReFenced.csproj`, `ModMetadata.cs`, `ReFenced.Client.csproj` and `Plugin.cs` differ. Bump all four together.
+For a new SPT version, update the `SPTushonka.*` package versions in `ReFenced.csproj` and `SptVersion` in `ModMetadata.cs`, then build against the new install.
 
-**New SPT versions:** the server refuses mods built against another `Server.Core`, and the client refuses plugins built against other `spt-*.dll` files. For each SPT release, bump the four `SPTushonka.*` package versions in `ReFenced.csproj` and `SptVersion` in `ModMetadata.cs`, then rebuild against the new install.
+## Known limits
 
-## How it works
-
-| Folder | Role |
-|---|---|
-| `ReFenced/Core` | Config, the per-player save file, item ranking into tiers |
-| `ReFenced/Stock` | Rolling offers (tier, condition, parts, price) and each player's stock and restocks |
-| `ReFenced/Rep` | Rep rules at raid end and on "Sell all", Fence levels 7–15, milestone messages |
-| `ReFenced/Scav` | Scav gear by rep, bonus items, Labs, reroll |
-| `ReFenced/Patches` | Harmony patches that route vanilla `FenceService` calls to the player's own stock and hook the rep and Scav code |
-| `ReFenced/Routes.cs` | The reroll inventory action, and the routes the client part reads |
-| `ReFenced.Client` | The BepInEx plugin: rep messages, Statistics page, "Sell all" message, kill penalties, reroll button |
-
-**Not covered:**
-- **Fence on the flea** stays off (vanilla default). The flea code reads Fence's stock without a player.
-- **Mods that call `FenceService.PerformPartialRefresh()`** directly won't reach players' stock. Vanilla doesn't call it.
+- Fence's offers on the flea market aren't supported. They're off by default.
+- Mods that call `FenceService.PerformPartialRefresh()` won't change players' stocks.
