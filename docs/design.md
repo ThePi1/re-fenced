@@ -111,10 +111,11 @@ Changed from vanilla:
 | Unarmoured rigs and backpacks | 6% |
 | Other gear: headsets, eyewear, face covers, loose plates, armbands, hats | 7% |
 | Keys and keycards | 5% |
-| Containers (no secure containers) | 2% |
+| Containers (no secure containers) | 0.1% (D9) |
 | Info items, maps, special equipment, melee, throwables | 3% |
 
 - Each new offer picks its category at random using these shares, so the real mix drifts around them.
+- The shares are weights: a category's chance is its share divided by the total. They add up to 98.1, so the other categories come out slightly above the figures shown.
 - A category can span more than one ranking group. Rigs and backpacks share a category, for example, but each item keeps the tier from its own group.
 
 ### Rolling one offer (Q55)
@@ -390,10 +391,11 @@ Better gear, Labs from rep 4, more exits and cheaper car extracts, rerolls, and 
 | D6 | In-raid messages vs the final figure. | The messages show the raw in-raid changes. The gain multiplier and the cap apply at raid end, and the Statistics page shows the result and the standing after the raid. |
 | D7 | What happens to restocks while you're away? | Up to 10 missed restocks run the next time you open Fence. |
 | D8 | Where does the rep from "Sell all" show? | On the Statistics page, which comes right after the "Sell all" screen, not as a message of its own. A sale only counts there if it was made after the raid ended. |
+| D9 | How common should cases be? | 0.1% of new offers, down from Q59's 2%. At 2% they felt too common in play: one stock of 147 offers had 6. |
 
 ## Appendix: spec items
 
-The original spec listed these items. Each heading above names the ones it covers. D1-D8 are explained in "Decided while building" above.
+The original spec listed these items. Each heading above names the ones it covers. D1-D9 are explained in "Decided while building" above.
 
 | Item | What it asked for |
 |---|---|

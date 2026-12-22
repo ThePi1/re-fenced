@@ -57,7 +57,7 @@ public record StockConfig
     /// <summary>At most this many missed refreshes are caught up when a player comes back.</summary>
     public int MaxCatchUpRefreshes { get; set; } = 10;
 
-    /// <summary>Share of new offers per category, in percent (Q59).</summary>
+    /// <summary>Weight of each category for new offers (Q59). A category's chance is its weight over the total; they needn't sum to 100.</summary>
     public Dictionary<string, double> CategoryShares { get; set; } =
         new()
         {
@@ -71,7 +71,7 @@ public record StockConfig
             ["RigBackpack"] = 6,
             ["OtherGear"] = 7,
             ["Key"] = 5,
-            ["Container"] = 2,
+            ["Container"] = 0.1, // Q59 said 2, but cases felt too common in play (D9)
             ["Misc"] = 3,
         };
 
