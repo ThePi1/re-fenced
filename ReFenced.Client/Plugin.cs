@@ -20,7 +20,6 @@ namespace ReFenced.Client
             new KillPenaltyPatch().Enable();
             new RepMessagePatch().Enable();
             new StatisticsPatch().Enable();
-            new SellAllPatch().Enable();
             new RerollButtonPatch().Enable();
             Log.LogInfo("Re-Fenced client loaded");
         }
