@@ -11,7 +11,8 @@ namespace ReFenced.Client.Patches
 {
     /// <summary>
     /// After the raid: the Fence standing section of the Statistics page shows what the server actually applied,
-    /// after Re-Fenced's rules (gain multiplier, per-raid cap, survival and PMC-kill gains, extract gains).
+    /// after Re-Fenced's rules (gain multiplier, per-raid cap, survival and PMC-kill gains, extract gains),
+    /// plus the rep from "Sell all" if you sold before reaching this page.
     /// Falls back to the vanilla section if the server has no report for this raid.
     /// </summary>
     internal class StatisticsPatch : ModulePatch
@@ -37,25 +38,43 @@ namespace ReFenced.Client.Patches
                     return true;
                 }
 
+                // "Sell all" comes on the screen before this page, so a sale made since this raid ended belongs here too
+                var sale = Server.RecentReport("/refenced/rep/last-sale", MaxReportAgeSeconds);
+                if (sale != null && sale.Time < report.Time)
+                {
+                    sale = null;
+                }
+
                 var group = __instance.CreateStatGroup(EStatGroupId.StandingStats.LocalizationKey(), EStatGroupId.StandingStats);
                 foreach (var line in report.Lines)
                 {
                     __instance.AddStatInfo(group.StatItems, Caption(line.Key), ProfileStats.EStatType.Number, Value(line.Value));
                 }
 
+                if (sale != null)
+                {
+                    __instance.AddStatInfo(
+                        group.StatItems,
+                        $"Sold to Fence ({Server.Roubles(sale.Roubles)} roubles)",
+                        ProfileStats.EStatType.Number,
+                        Value(sale.After - sale.Before)
+                    );
+                }
+
+                var after = sale?.After ?? report.After;
                 if (group.StatItems.Count > 0)
                 {
                     __instance.AddStatInfo(
                         group.StatItems,
                         CounterTag.FenceStanding.LocalizationKey(),
                         ProfileStats.EStatType.Number,
-                        Value(report.After - report.Before)
+                        Value(after - report.Before)
                     );
                     __instance.AddStatInfo(
                         group.StatItems,
                         "Fence standing now",
                         ProfileStats.EStatType.Number,
-                        report.After.ToString("0.00", CultureInfo.InvariantCulture)
+                        after.ToString("0.00", CultureInfo.InvariantCulture)
                     );
                     __instance._statGroups.Add(group);
                 }

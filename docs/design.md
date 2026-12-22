@@ -111,10 +111,11 @@ Changed from vanilla:
 | Unarmoured rigs and backpacks | 6% |
 | Other gear: headsets, eyewear, face covers, loose plates, armbands, hats | 7% |
 | Keys and keycards | 5% |
-| Containers (no secure containers) | 2% |
+| Containers (no secure containers) | 0.1% (D9) |
 | Info items, maps, special equipment, melee, throwables | 3% |
 
 - Each new offer picks its category at random using these shares, so the real mix drifts around them.
+- The shares are weights: a category's chance is its share divided by the total. They add up to 98.1, so the other categories come out slightly above the figures shown.
 - A category can span more than one ranking group. Rigs and backpacks share a category, for example, but each item keeps the tier from its own group.
 
 ### Rolling one offer (Q55)
@@ -279,7 +280,7 @@ Levels 7-15 are copies of level 6, with these values scaling linearly from 6 to 
 
 - In raid, the client shows a short message each time rep changes, for example "Fence -0.05: killed a Scav", with a running total for the raid. Nothing stays on screen.
 - After the raid, the client corrects the Fence standing section of the Statistics page to show the values after Re-Fenced's rules (D6).
-- Pressing "Sell all" shows the rep from the sale, for example "Fence +0.02 for 312,000 roubles".
+- "Sell all" comes on the screen before the Statistics page, so its rep is shown there as a "Sold to Fence" line, included in the overall change and the standing (D8).
 
 ### Milestones (B7; Q28, Q46, Q47, Q48)
 
@@ -389,10 +390,12 @@ Better gear, Labs from rep 4, more exits and cheaper car extracts, rerolls, and 
 | D5 | Reroll details the spec left open. | A second click confirms the price. The doubling resets after the next Scav raid. |
 | D6 | In-raid messages vs the final figure. | The messages show the raw in-raid changes. The gain multiplier and the cap apply at raid end, and the Statistics page shows the result and the standing after the raid. |
 | D7 | What happens to restocks while you're away? | Up to 10 missed restocks run the next time you open Fence. |
+| D8 | Where does the rep from "Sell all" show? | On the Statistics page, which comes right after the "Sell all" screen, not as a message of its own. A sale only counts there if it was made after the raid ended. |
+| D9 | How common should cases be? | 0.1% of new offers, down from Q59's 2%. At 2% they felt too common in play: one stock of 147 offers had 6. |
 
 ## Appendix: spec items
 
-The original spec listed these items. Each heading above names the ones it covers. D1-D7 are explained in "Decided while building" above.
+The original spec listed these items. Each heading above names the ones it covers. D1-D9 are explained in "Decided while building" above.
 
 | Item | What it asked for |
 |---|---|

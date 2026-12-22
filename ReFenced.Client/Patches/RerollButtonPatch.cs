@@ -13,6 +13,7 @@ using HarmonyLib;
 using Newtonsoft.Json.Linq;
 using SPT.Common.Http;
 using SPT.Reflection.Patching;
+using TMPro;
 using UnityEngine;
 
 namespace ReFenced.Client.Patches
@@ -50,11 +51,26 @@ namespace ReFenced.Client.Patches
         private const string Action = "ReFencedRerollScav";
         private const float ConfirmSeconds = 4f;
 
+        // The button is a copy of the screen's big NEXT button. Drawing it at this scale shrinks its highlight box
+        // so it fits between the Scav choice and the side description below it.
+        private const float Scale = 0.6f;
+
+        // Text size before scaling: 30 at 0.6 shows like 18, smaller than the SCAV label
+        private const int FontSize = 30;
+
+        // Highlight box height before scaling: a little shorter than NEXT's 55.6.
+        // Its width follows the text (see FitToText), because NEXT's box has a fixed width of 250.
+        private const float Height = 44f;
+
+        // Space between the button and whatever is above it, when there's no description below to centre against
+        private const float Gap = 10f;
+
         private MatchMakerSideSelectionScreen _screen;
         private IEftSession _session;
         private DefaultUIButton _button;
         private RectTransform _rect;
         private RectTransform _anchor;
+        private RectTransform _description;
         private RerollInfo _info;
         private float _infoAt;
         private float _confirmUntil;
@@ -72,13 +88,17 @@ namespace ReFenced.Client.Patches
                 button = copy.AddComponent<RerollButton>();
                 button._button = copy.GetComponent<DefaultUIButton>();
                 button._rect = (RectTransform)copy.transform;
-                button._rect.pivot = new Vector2(0.5f, 1f);
+                button._rect.pivot = new Vector2(0.5f, 0.5f);
+                button._rect.localScale = new Vector3(Scale, Scale, 1f);
+                // No NEXT arrow: it overlaps the smaller text
+                button._button.SetIcon(null, null);
                 button._button.OnClick.AddListener(button.Click);
             }
 
             button._screen = screen;
             button._session = session;
             button._anchor = (RectTransform)screen._savagesButton.transform;
+            button._description = screen._sideDescriptionText != null ? screen._sideDescriptionText.rectTransform : null;
             button._confirmUntil = 0;
             button.gameObject.SetActive(true);
             button.FetchInfo();
@@ -97,19 +117,76 @@ namespace ReFenced.Client.Patches
         {
             if (_anchor != null)
             {
-                // Just below the Scav choice, wherever the screen's layout put it
+                // Under the Scav choice and, while the Scav is locked, the cooldown line below it.
+                // Centred in the gap above the side description, wherever the screen's layout put them.
                 var corners = new Vector3[4];
                 _anchor.GetWorldCorners(corners);
-                _rect.position = new Vector3((corners[0].x + corners[3].x) / 2, corners[0].y - 12 * _rect.lossyScale.y, _rect.position.z);
+                var x = (corners[0].x + corners[3].x) / 2;
+                var upper = corners[0].y;
+
+                float? lower = null;
+                if (_description != null && _description.gameObject.activeInHierarchy)
+                {
+                    _description.GetWorldCorners(corners);
+                    if (corners[1].y < upper)
+                    {
+                        lower = corners[1].y;
+                    }
+                }
+
+                if (VisibleBottom(_screen._savageBlockMessage, out var lockBottom) && lockBottom < upper && (lower == null || lockBottom > lower))
+                {
+                    upper = lockBottom;
+                }
+
+                var y = lower.HasValue
+                    ? (upper + lower.Value) / 2
+                    : upper - Gap * _rect.parent.lossyScale.y - _rect.rect.height / 2 * _rect.lossyScale.y;
+                _rect.position = new Vector3(x, y, _rect.position.z);
             }
 
             var text = Text();
             if (text != _shownText)
             {
                 _shownText = text;
-                _button.SetRawText(text, (int)Math.Max(14, _button._headerLabel != null ? _button._headerLabel.fontSize : 18));
+                _button.SetRawText(text, FontSize);
+                FitToText();
                 _button.Interactable = !_busy && _info != null && CooldownLeft == 0;
             }
+        }
+
+        /// <summary>The world-space bottom of a text's visible characters, if it's showing any.</summary>
+        private static bool VisibleBottom(TMP_Text text, out float bottom)
+        {
+            bottom = 0;
+            if (text == null || !text.gameObject.activeInHierarchy)
+            {
+                return false;
+            }
+
+            var bounds = text.textBounds;
+            if (bounds.size.y <= 0)
+            {
+                return false;
+            }
+
+            bottom = text.rectTransform.TransformPoint(new Vector3(bounds.center.x, bounds.min.y, 0)).y;
+            return true;
+        }
+
+        /// <summary>Makes the highlight box as wide as the text plus the button's own side padding, and sets its height.</summary>
+        private void FitToText()
+        {
+            var label = _button._headerLabel;
+            if (label == null)
+            {
+                return;
+            }
+
+            var layout = GetComponent<UnityEngine.UI.HorizontalLayoutGroup>();
+            var padding = layout != null ? layout.padding.horizontal : 40;
+            _rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, label.GetPreferredValues(label.text).x + padding);
+            _rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, Height);
         }
 
         private string Text()

@@ -34,8 +34,7 @@ All the details and numbers are in [docs/design.md](docs/design.md).
 ### Seeing your rep
 
 - In raid, a message pops up whenever your rep changes.
-- After the raid, the Statistics page shows the rep you really got, after the cap.
-- "Sell all" tells you how much rep the sale gave you.
+- After the raid, the Statistics page shows the rep you really got, after the cap. If you used "Sell all" before reaching that page, the sale is on it too.
 - Fence messages you the first time you reach each level, and the first time you drop below one.
 
 ## Milestones
